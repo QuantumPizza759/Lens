@@ -354,7 +354,7 @@ impl eframe::App for App {
 fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_inner_size([980.0, 640.0])
-            .with_icon(egui::IconData::default()) // use the exe icon,
+            .with_icon(egui::IconData::default()), // use the exe icon,
         ..Default::default()
     };
     eframe::run_native("Mercek", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
