@@ -1,53 +1,38 @@
-<p align="center">
-  <img src="logo.svg" alt="Mercek logo" width="128">
-</p>
+# Mercek
 
-<h1 align="center">Lens</h1>
+NTFS için açık kaynak (MIT), anlık dosya arama. İlk indeks `FSCTL_ENUM_USN_DATA` ile MFT'den okunur, değişiklikler USN günlüğünden izlenir.
 
-<p align="center">
-  Instant file search for Windows. Open source, written in Rust.
-</p>
+## Derleme (Windows, Rust + MSVC)
 
-Lens, indexes file names directly from NTFS records, without walking your drives folder by folder, and lists results as you type. It aims to be an open-source alternative to [Everything](https://www.voidtools.com/).
+    cargo build --release
 
-## Features
+`target\release\mercek.exe` yönetici izni ister (ham birim erişimi için). USN günlüğü kapalı olan NTFS sürücüde günlüğü açar.
 
-- **Fast indexing:** The initial scan reads the MFT using `FSCTL_ENUM_USN_DATA`.
-- **Live updates:** File changes are tracked through the USN journal.
-- **Flexible search:** Wildcards, exclusions, full-path matching and regex.
-- **Simple interface:** Light and dark themes, configurable columns and a context menu. The interface is currently in Turkish.
+## Arama
 
-## Build
+- `rapor 2026`: iki terim de geçmeli
+- `!yedek`: hariç tut
+- `*.rs`, `foto??.jpg`: joker
+- `Projeler\ main`: `\` varsa tam yolda arar
+- Esc veya Ctrl+F: arama kutusu
 
-Requires Windows, [Rust](https://rustup.rs/) and the MSVC build tools.
+## Ayrıca
 
-```sh
-cargo build --release
-```
+- Türkçe harfe duyarsız arama: `ozet`, `Özet` dosyasını bulur.
+- Ok tuşlarıyla gezinme, Enter ile açma.
+- Boyut ve tarih MFT kayıtlarından okunur; dört sütuna göre sıralanır.
+- İndeks `%LOCALAPPDATA%\Mercek` altında saklanır, açılışta USN günlüğüyle güncellenir.
+- Ctrl+Alt+Boşluk pencereyi öne getirir.
 
-The executable is created in `target\release`.
+## Henüz yok
 
-> [!NOTE]
-> Administrator rights are required for raw volume access. On NTFS drives where the USN journal is disabled, Mercek enables it. Files opened from the results are launched through Explorer, without administrator rights.
+- Yetkisiz arayüz için ayrı Windows servisi
+- Sistem tepsisi simgesi
+- Otomatik testler
 
-## Search syntax
+## Search syntax / Arama sözdizimi
 
-| Query | Meaning |
-| --- | --- |
-| `report 2026` | Both terms must match |
-| `report !backup` | Exclude matches containing `backup` |
-| `*.rs`, `photo??.jpg` | Wildcards |
-| `Projects\ main` | A query containing `\` searches the full path |
+`a b` AND, `a | b` OR, `!a` NOT, `"exact phrase"`, `*.rs`, `ext:jpg;png`, `size:>10mb`, `size:1mb..5mb`,
+`dm:today` (yesterday, week, month, year), `dm:>2026-01-01`, `file:`, `folder:`
 
-Press `Esc` or `Ctrl+F` to focus the search box. Regex, case sensitivity and full-path matching can be toggled from the toolbar.
-
-## Roadmap
-
-- [ ] Raw `$MFT` parsing and sorting by size and date
-- [ ] Saving the index to disk
-- [ ] A separate service so the interface can run without administrator rights
-- [ ] System tray icon and global hotkey
-
-## License
-
-[MIT](LICENSE)
+Languages: copy the `lang` folder next to `mercek.exe`. To add one, copy an `.ini` file and translate the values.
